@@ -1,0 +1,22 @@
+<div class="wrap">
+  <div class="collage">
+    @for (p of photos; track p.src) {
+      <img [class]="p.tile" [src]="p.src" [alt]="p.alt" />
+    }
+    <div class="title"><span class="logo">✉</span> Post Office <small>Shipments and post offices, in one place.</small></div>
+    <details class="credits">
+      <summary>Photo credits</summary>
+      <ul>@for (c of credits; track c) { <li>{{ c }} (Wikimedia Commons)</li> }</ul>
+    </details>
+  </div>
+  <form class="panel" (ngSubmit)="submit()">
+    <h2>Sign in</h2>
+    @if (error()) { <p class="msg error">{{ error() }}</p> }
+    @if (info()) { <p class="msg info">{{ info() }}</p> }
+    <label>👤 Username <input name="u" [(ngModel)]="username" autocomplete="username" required autofocus /></label>
+    <label>🔑 Password <input name="p" type="password" [(ngModel)]="password" autocomplete="current-password" required /></label>
+    <button class="primary" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : '➡️ Sign in' }}</button>
+    <div class="or"><span>or</span></div>
+    <button type="button" class="sso" (click)="sso()">🔐 Sign in with SSO</button>
+  </form>
+</div>

@@ -1,0 +1,47 @@
+<p class="hint">Add a country by its 2-letter code. The postal code format and address lookup are set up automatically.</p>
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (ok()) { <p class="okmsg">{{ ok() }}</p> }
+<p><button class="primary" (click)="open()">➕ Add country</button></p>
+
+@if (form(); as f) {
+  <form class="card" (ngSubmit)="save()">
+    <h3>Add country</h3>
+    <p class="hint">Type the 2-letter country code (for example DE, FR, US, GB). The name, postal code format and address lookup are set up automatically.</p>
+    <label>Country code
+      <input name="code" [(ngModel)]="f.code" (ngModelChange)="onCode()" maxlength="2" placeholder="DE" style="text-transform: uppercase" required />
+      @switch (state()) {
+        @case ('loading') { <small>Checking…</small> }
+        @case ('ready') {
+          @if (f.hasLookup) { <small class="ok">✔ Address lookup set up automatically ({{ f.provider }})</small> }
+          @else { <small>No automatic address lookup for this country. Addresses will be typed manually.</small> }
+        }
+      }
+    </label>
+    @if (state() === 'ready') {
+      <label>Country name <input name="n" [(ngModel)]="f.name" required /></label>
+      <label>Postal code is called <input name="l" [(ngModel)]="f.postalLabel" /></label>
+      <label>Example <input name="e" [(ngModel)]="f.example" /></label>
+      <label class="adv"><span><input type="checkbox" [(ngModel)]="showAdvanced" name="adv" /> Edit postal code pattern (advanced)</span>
+        @if (showAdvanced) { <input name="p" [(ngModel)]="f.pattern" /> }
+      </label>
+    }
+    <div class="form-actions">
+      <button type="button" (click)="form.set(null)">✖ Cancel</button>
+      <button type="submit" class="primary" [disabled]="state() !== 'ready'">💾 Save</button>
+    </div>
+  </form>
+}
+
+<table>
+  <thead><tr><th>Code</th><th>Country</th><th>Postal code</th><th>Example</th><th>Address lookup</th><th></th></tr></thead>
+  <tbody>
+    @for (c of scope.countries(); track c.code) {
+      <tr>
+        <td>{{ c.code }}</td><td>{{ c.name }} @if (c.isDefault) { <span class="badge DELIVERED">Default</span> }</td>
+        <td>{{ c.postalLabel }}</td><td>{{ c.example }}</td>
+        <td>{{ c.hasLookup ? '✔ ' + c.provider : 'Manual entry' }}</td>
+        <td class="actions">@if (!c.builtin) { <button class="icon danger" title="Remove" (click)="remove(c)">🗑️</button> }</td>
+      </tr>
+    }
+  </tbody>
+</table>

@@ -1,0 +1,46 @@
+<h2>🏤 Post offices <small class="scope-tag">{{ scope.label }}</small></h2>
+@if (error()) { <p class="error">{{ error() }}</p> }
+<p><button class="primary" (click)="openForm({})">➕ Add post office</button></p>
+
+@if (form(); as f) {
+  <form class="card" (ngSubmit)="save()">
+    <h3>{{ f.id ? 'Edit post office' : 'Add post office' }}</h3>
+    @if (country(f.country); as c) {
+      <p class="hint">Enter the {{ c.postalLabel }} (for example {{ c.example }}).
+        {{ c.hasLookup ? 'The address is filled in automatically.' : 'Type the address yourself.' }}</p>
+    }
+    <label>Country
+      <select name="co" [(ngModel)]="f.country" (ngModelChange)="onCountry()" [disabled]="!!f.id || !!scope.selected()">
+        @for (c of countries(); track c.code) { <option [value]="c.code">{{ c.name }}</option> }
+      </select>
+    </label>
+    <label>{{ country(f.country)?.postalLabel ?? 'Postal code' }}
+      <input name="z" [(ngModel)]="f.zipCode" (ngModelChange)="onZip()" [placeholder]="country(f.country)?.example ?? ''" maxlength="10" [disabled]="!!f.id" required />
+      @if (f.id) { <small>Cannot be changed after the post office is added.</small> }
+      @switch (lookupState()) {
+        @case ('loading') { <small>Looking up address…</small> }
+        @case ('found') { <small class="ok">✔ {{ lookupMsg() }}</small> }
+        @case ('error') { <small class="bad">{{ lookupMsg() }}</small> }
+      }
+    </label>
+    <label>Post office name <input name="n" [(ngModel)]="f.name" (ngModelChange)="nameEdited = true" placeholder="e.g. Central Post Office" required /></label>
+    <label>Street <input name="s" [(ngModel)]="f.street" /></label>
+    <label>City <input name="c" [(ngModel)]="f.city" /></label>
+    <label>Municipality <input name="m" [(ngModel)]="f.municipality" /></label>
+    <label>Province <input name="p" [(ngModel)]="f.province" /></label>
+    <div class="form-actions"><button type="button" (click)="form.set(null)">✖ Cancel</button><button type="submit" class="primary">💾 Save</button></div>
+  </form>
+}
+
+<table>
+  <thead><tr><th>Country</th><th>Postal code</th><th>Name</th><th>Street</th><th>City</th><th>Province</th><th>Map</th><th></th></tr></thead>
+  <tbody>
+    @for (o of offices(); track o.id) {
+      <tr>
+        <td>{{ country(o.country)?.name ?? o.country }}</td><td>{{ o.zipCode }}</td><td>{{ o.name }}</td><td>{{ o.street }}</td><td>{{ o.city }}</td><td>{{ o.province }}</td>
+        <td>@if (o.lat) { <a [href]="mapUrl(o)" target="_blank" rel="noopener">📍 Map</a> }</td>
+        <td class="actions"><button class="icon" title="Edit" (click)="openForm({ ...o })">✏️</button> <button class="icon danger" title="Delete" (click)="remove(o)">🗑️</button></td>
+      </tr>
+    } @empty { <tr><td colspan="8">@if (loading.busy()) { <span class="spinner dark"></span> Loading post offices… } @else { No post offices. }</td></tr> }
+  </tbody>
+</table>

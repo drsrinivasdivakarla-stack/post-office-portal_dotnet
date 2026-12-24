@@ -1,0 +1,48 @@
+@if (loading.busy()) {
+  <div class="loader-bar" role="progressbar" aria-label="Loading"><i></i></div>
+  <div class="loader-pill" role="status"><span class="spinner"></span> Loading…</div>
+}
+@if (auth.token()) {
+  <div class="shell">
+    <aside>
+      <div class="brand">✉ Post Office</div>
+      <label class="country">
+        <span>🌍 Country</span>
+        <select [value]="scope.selected()" (change)="setCountry($event)">
+          @for (c of scope.countries(); track c.code) { <option [value]="c.code" [selected]="c.code === scope.selected()">{{ c.name }}</option> }
+          <option value="" [selected]="!scope.selected()">All countries</option>
+        </select>
+      </label>
+      <nav>
+        <a routerLink="/dashboard" routerLinkActive="active">📊 Dashboard</a>
+        <a routerLink="/shipments" routerLinkActive="active">📦 Shipments</a>
+        <a routerLink="/post-offices" routerLinkActive="active">🏤 Post offices</a>
+        @if (auth.isAdmin()) { <a routerLink="/master-data" routerLinkActive="active">⚙️ Master data</a> }
+      </nav>
+      @if (storage()) { <div class="storage" [title]="'Data is kept in: ' + storage()">🗄️ Storage: {{ storage() }}</div> }
+    </aside>
+    <main>
+      <div class="profile">
+        <a class="avatar docs" routerLink="/docs" title="Documentation" aria-label="Documentation">📖</a>
+        <button class="avatar" (click)="open.set(!open())" [title]="auth.user()" aria-label="Profile menu">{{ initial() }}</button>
+        @if (open()) {
+          <div class="backdrop" (click)="open.set(false)"></div>
+          <div class="popover">
+            <div class="who"><strong>{{ auth.user() }}</strong><small>{{ auth.isAdmin() ? 'Admin' : 'User' }}</small></div>
+            <p>🎨 Colour theme</p>
+            <div class="swatches">
+              @for (t of themes; track t.name) {
+                <button class="swatch" [class.on]="t.name === current().name" [style.background]="t.accent"
+                  [title]="t.name" [attr.aria-label]="t.name + ' theme'" (click)="pick(t)"></button>
+              }
+            </div>
+            <button class="logout" (click)="open.set(false); auth.logout()">🚪 Sign out</button>
+          </div>
+        }
+      </div>
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}

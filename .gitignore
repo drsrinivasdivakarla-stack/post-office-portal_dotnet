@@ -1,0 +1,19 @@
+# Build output
+**/bin/
+**/obj/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Dependencies
+**/node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS and IDE files
+.DS_Store
+.vscode/
+.idea/

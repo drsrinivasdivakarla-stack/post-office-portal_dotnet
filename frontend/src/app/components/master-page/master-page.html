@@ -1,0 +1,12 @@
+<h2>⚙️ Master data</h2>
+<div class="tabs">
+  @for (t of tabs; track t.key) {
+    <button [class.on]="tab() === t.key" (click)="tab.set(t.key)">{{ t.icon }} {{ t.label }}</button>
+  }
+</div>
+@switch (tab()) {
+  @case ('countries') { <app-countries /> }
+  @case ('types') { <app-master-list kind="types" /> }
+  @case ('statuses') { <app-master-list kind="statuses" /> }
+  @case ('weightBands') { <app-master-list kind="weightBands" /> }
+}

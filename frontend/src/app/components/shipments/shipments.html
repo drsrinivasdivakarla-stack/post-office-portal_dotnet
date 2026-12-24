@@ -1,0 +1,82 @@
+<h2>📦 Shipments <small class="scope-tag">{{ scope.label }}</small></h2>
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+<form class="filters" (ngSubmit)="search()">
+  <input name="num" [(ngModel)]="filter.shipmentNumber" placeholder="🔍 Shipment number" />
+  <select name="status" [(ngModel)]="filter.status">
+    <option value="">Any status</option>
+    @for (s of master.data().statuses; track s.code) { <option [value]="s.code">{{ s.label }}</option> }
+  </select>
+  <select name="loc" [(ngModel)]="filter.locationId">
+    <option value="">Any location</option>
+    @for (o of offices(); track o.id) { <option [value]="o.id">{{ o.zipCode }} – {{ o.name }}</option> }
+  </select>
+  <select name="band" [(ngModel)]="filter.weightBand">
+    <option value="">Any weight</option>
+    @for (b of master.data().weightBands; track b.code) { <option [value]="b.code">{{ b.label }}</option> }
+  </select>
+  <select name="type" [(ngModel)]="filter.type">
+    <option value="">All types</option>
+    @for (t of master.data().types; track t.code) { <option [value]="t.code">{{ t.label }}</option> }
+  </select>
+  <button type="submit">🔍 Filter</button>
+  <button type="button" (click)="reset()">↺ Clear</button>
+  <button type="button" class="primary push" (click)="add()">➕ New shipment</button>
+</form>
+
+@if (form(); as f) {
+  <form class="card" (ngSubmit)="save()">
+    <h3>{{ f.id ? '✏️ Edit' : '➕ New' }} shipment</h3>
+    <label>Shipment number
+      <input name="n" [value]="f.shipmentNumber ?? 'Assigned when saved'" disabled />
+    </label>
+    <label>Type
+      <select name="t" [(ngModel)]="f.type">@for (t of master.data().types; track t.code) { <option [value]="t.code">{{ t.label }}</option> }</select>
+    </label>
+    <label>Weight (kg) <input name="w" type="number" min="0.01" step="0.01" [(ngModel)]="f.weightKg" required /></label>
+    <label>Status
+      <select name="s" [(ngModel)]="f.status">
+        @for (s of master.data().statuses; track s.code) { <option [value]="s.code">{{ s.label }}</option> }
+      </select>
+    </label>
+    <label>Origin
+      <select name="o" [(ngModel)]="f.originId">@for (o of offices(); track o.id) { <option [value]="o.id">{{ o.zipCode }} – {{ o.name }}</option> }</select>
+    </label>
+    <label>Destination
+      <select name="d" [(ngModel)]="f.destinationId">@for (o of offices(); track o.id) { <option [value]="o.id">{{ o.zipCode }} – {{ o.name }}</option> }</select>
+    </label>
+    <label>Current location
+      <select name="l" [(ngModel)]="f.locationId">@for (o of offices(); track o.id) { <option [value]="o.id">{{ o.zipCode }} – {{ o.name }}</option> }</select>
+    </label>
+    <div class="form-actions"><button type="button" (click)="cancel()">✖ Cancel</button><button type="submit" class="primary">💾 Save</button></div>
+  </form>
+}
+
+<table>
+  <thead><tr><th>Number</th><th>Type</th><th>Status</th><th>Weight</th><th>Origin</th><th>Destination</th><th>Location</th><th></th></tr></thead>
+  <tbody>
+    @for (s of data().items; track s.id) {
+      <tr>
+        <td>{{ s.shipmentNumber }}</td>
+        <td>{{ master.typeLabel(s.type) }}</td>
+        <td><span class="badge {{ master.badge(s.status) }}">{{ master.statusLabel(s.status) }}</span></td>
+        <td>{{ s.weightKg }} kg <small>({{ master.bandLabel(s.weightBand) }})</small></td>
+        <td>{{ office(s.originId) }}</td>
+        <td>{{ office(s.destinationId) }}</td>
+        <td>{{ office(s.locationId) }}</td>
+        <td class="actions"><button class="icon" title="Edit" (click)="edit(s)">✏️</button> <button class="icon danger" title="Delete" (click)="remove(s)">🗑️</button></td>
+      </tr>
+    } @empty {
+      <tr><td colspan="8">@if (loading.busy()) { <span class="spinner dark"></span> Loading shipments… } @else { No shipments found. }</td></tr>
+    }
+  </tbody>
+</table>
+
+<div class="pager">
+  <button [disabled]="page <= 1" (click)="go(page - 1)">◀ Prev</button>
+  <span>Page {{ data().page }} of {{ pages }} · {{ data().total }} shipments</span>
+  <button [disabled]="page >= pages" (click)="go(page + 1)">Next ▶</button>
+  <select [(ngModel)]="pageSize" (change)="search()">
+    <option [ngValue]="5">5</option><option [ngValue]="10">10</option><option [ngValue]="25">25</option>
+  </select> per page
+</div>

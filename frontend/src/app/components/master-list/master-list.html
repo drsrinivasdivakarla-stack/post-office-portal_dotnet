@@ -1,0 +1,41 @@
+<p class="hint">{{ info().hint }}</p>
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (ok()) { <p class="okmsg">{{ ok() }}</p> }
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 3rem">#</th><th>Name</th>
+      @if (kind() === 'statuses') { <th>Final step</th> }
+      @if (kind() === 'weightBands') { <th>Up to (kg)</th><th>Include the limit itself</th> }
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (it of items(); track $index; let i = $index; let last = $last) {
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td><input [name]="'l' + i" [(ngModel)]="it.label" placeholder="Name" maxlength="40" /></td>
+        @if (kind() === 'statuses') { <td><input type="checkbox" [name]="'f' + i" [(ngModel)]="it.final" /></td> }
+        @if (kind() === 'weightBands') {
+          <td>
+            @if (last) { <small>No limit (everything heavier)</small> }
+            @else { <input type="number" min="0.01" step="0.01" [name]="'m' + i" [(ngModel)]="it.maxKg" style="width: 7rem" /> }
+          </td>
+          <td>@if (!last) { <input type="checkbox" [name]="'i' + i" [(ngModel)]="it.inclusive" /> }</td>
+        }
+        <td class="actions">
+          @if (kind() !== 'weightBands') {
+            <button class="icon" title="Move up" [disabled]="i === 0" (click)="move(i, -1)">⬆️</button>
+            <button class="icon" title="Move down" [disabled]="last" (click)="move(i, 1)">⬇️</button>
+          }
+          <button class="icon danger" title="Remove" [disabled]="items().length <= 1" (click)="remove(i)">🗑️</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<div class="form-actions" style="justify-content: space-between; border: 0">
+  <button (click)="add()">➕ Add {{ info().addLabel }}</button>
+  <button class="primary" (click)="save()">💾 Save changes</button>
+</div>

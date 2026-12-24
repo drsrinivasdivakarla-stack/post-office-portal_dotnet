@@ -1,0 +1,10 @@
+{
+  "name": "post-office-dotnet-api",
+  "private": true,
+  "scripts": {
+    "dev": "dotnet run --launch-profile http",
+    "start": "dotnet run --launch-profile http",
+    "build": "dotnet build",
+    "test": "dotnet test"
+  }
+}

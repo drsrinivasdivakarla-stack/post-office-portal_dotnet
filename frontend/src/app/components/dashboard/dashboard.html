@@ -1,0 +1,101 @@
+<h2 class="title">📊 Dashboard <small class="scope-tag">{{ scope.label }}</small></h2>
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (stats(); as s) {
+  <section class="kpis">
+    <div class="kpi"><span>📦 Total shipments</span><strong>{{ s.total }}</strong></div>
+    <div class="kpi"><span>🚚 In transit</span><strong class="amber">{{ s.inTransit }}</strong></div>
+    <div class="kpi"><span>✅ Delivered</span><strong class="green">{{ s.delivered }}</strong></div>
+    <div class="kpi"><span>🏤 Post offices</span><strong>{{ s.offices }}</strong></div>
+  </section>
+
+  <section class="grid">
+    @for (d of [
+      { t: '📍 Shipments by status', l: s.byStatus, k: 'status' },
+      { t: '✉️ Shipments by type', l: s.byType, k: 'type' }
+    ]; track d.t) {
+      <div class="card2">
+        <h3>{{ d.t }}</h3>
+        <div class="donut-wrap">
+          <svg viewBox="0 0 42 42" class="donut">
+            <circle cx="21" cy="21" [attr.r]="R" fill="none" stroke="#eceef3" stroke-width="5" />
+            @for (g of segments(d.l); track g.key) {
+              <circle cx="21" cy="21" [attr.r]="R" fill="none" [style.stroke]="g.color" stroke-width="5"
+                [attr.stroke-dasharray]="g.len + ' ' + (100 - g.len)" [attr.stroke-dashoffset]="g.offset + 25" />
+            }
+            <text x="21" y="20" text-anchor="middle" class="d-num">{{ s.total }}</text>
+            <text x="21" y="25.5" text-anchor="middle" class="d-lbl">total</text>
+          </svg>
+          <ul class="legend">
+            @for (g of segments(d.l); track g.key) {
+              <li><i [style.background]="g.color"></i>{{ label($any(d.k), g.key) }} <b>{{ g.count }} ({{ g.pct }}%)</b></li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+
+    <div class="card2">
+      <h3>⚖️ Shipments by weight</h3>
+      <div class="cols">
+        @for (b of s.byWeightBand; track b.key; let i = $index) {
+          <div class="col">
+            <b>{{ b.count }}</b>
+            <div class="col-bar" [style.height.%]="pct(s.byWeightBand, b)" [style.background]="colors[i]"></div>
+            <span>{{ label('band', b.key) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card2">
+      <h3>🏤 Shipments by current location</h3>
+      @for (b of s.byLocation; track b.key) {
+        <div class="bar-row">
+          <span class="bar-label">{{ b.key }}</span>
+          <div class="bar"><i [style.width.%]="pct(s.byLocation, b)"></i></div>
+          <b>{{ b.count }}</b>
+        </div>
+      }
+    </div>
+
+    <div class="card2">
+      <h3>🎯 Delivery rate</h3>
+      <div class="gauge">
+        <svg viewBox="0 0 42 24">
+          <path d="M5 21 A16 16 0 0 1 37 21" fill="none" stroke="#eceef3" stroke-width="5" stroke-linecap="round" pathLength="100" />
+          <path d="M5 21 A16 16 0 0 1 37 21" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" pathLength="100"
+            [attr.stroke-dasharray]="rate(s) + ' 100'" />
+          <text x="21" y="20" text-anchor="middle" class="d-num">{{ rate(s) }}%</text>
+        </svg>
+        <p>{{ s.delivered }} of {{ s.total }} delivered · avg weight <b>{{ s.avgWeightKg }} kg</b></p>
+      </div>
+    </div>
+
+    <div class="card2">
+      <h3>🛣️ Top routes (origin → destination)</h3>
+      @for (b of s.byRoute; track b.key) {
+        <div class="bar-row">
+          <span class="bar-label">{{ b.key }}</span>
+          <div class="bar"><i [style.width.%]="pct(s.byRoute, b)"></i></div>
+          <b>{{ b.count }}</b>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="card2">
+    <h3>🕒 Recent shipments <a routerLink="/shipments" class="link">View all →</a></h3>
+    <table>
+      <thead><tr><th>Number</th><th>Type</th><th>Status</th><th>Weight</th></tr></thead>
+      <tbody>
+        @for (r of s.recent; track r.id) {
+          <tr><td>{{ r.shipmentNumber }}</td><td>{{ master.typeLabel(r.type) }}</td>
+            <td><span class="badge {{ master.badge(r.status) }}">{{ master.statusLabel(r.status) }}</span></td><td>{{ r.weightKg }} kg</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+@else if (!error()) {
+  <div class="loading-box"><span class="spinner dark"></span> Loading dashboard…</div>
+}
